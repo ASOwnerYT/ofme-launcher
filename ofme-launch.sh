@@ -47,7 +47,8 @@ GAME_ICON=""             # Image, or .exe to take the icon from. Empty = the gam
 
 # ── Where things are stored ─────────────────────────────────────────────────
 DATA_DIR="$GAME_DIR/.ofme"        # Downloaded Proton builds, icon and logs go here
-PREFIX_DIR=""                     # Wine prefix. Empty = "$DATA_DIR/pfx"
+COMPAT_DATA_DIR=""                # Proton's data folder; the Wine prefix is its "pfx" subfolder.
+                                  # Empty = DATA_DIR, so the prefix is "$DATA_DIR/pfx"
 STEAM_DIR="$HOME/.steam/steam"    # Steam client install
 APPLICATIONS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"   # Menu entries
 
@@ -146,7 +147,9 @@ load_user_config() {
         source "$config_file"
     fi
 
-    PREFIX_DIR="${PREFIX_DIR:-$DATA_DIR/pfx}"
+    COMPAT_DATA_DIR="${COMPAT_DATA_DIR:-$DATA_DIR}"
+    # Proton always puts the Wine prefix in a "pfx" folder inside its data folder.
+    PREFIX_DIR="$COMPAT_DATA_DIR/pfx"
 }
 
 print_usage() {
@@ -1289,12 +1292,12 @@ setup_environment() {
     export WINEDLLOVERRIDES
     WINEDLLOVERRIDES="$(build_dll_overrides)"
 
-    export STEAM_COMPAT_DATA_PATH="$PREFIX_DIR"
+    export STEAM_COMPAT_DATA_PATH="$COMPAT_DATA_DIR"
     export STEAM_COMPAT_CLIENT_INSTALL_PATH="$STEAM_DIR"
     export STEAM_COMPAT_INSTALL_PATH="$GAME_DIR"
 
     # Let the Steam runtime container see the game and prefix, wherever they are.
-    export PRESSURE_VESSEL_FILESYSTEMS_RW="$GAME_DIR:$DATA_DIR:$PREFIX_DIR"
+    export PRESSURE_VESSEL_FILESYSTEMS_RW="$GAME_DIR:$DATA_DIR:$COMPAT_DATA_DIR"
 
     (( DEBUG ))       || export WINEDEBUG="-all"
     (( USE_WINED3D )) && export PROTON_USE_WINED3D=1
@@ -1312,7 +1315,7 @@ setup_environment() {
         export "$variable"
     done
 
-    (( DRY_RUN )) || mkdir -p "$PREFIX_DIR"
+    (( DRY_RUN )) || mkdir -p "$COMPAT_DATA_DIR"
 }
 
 
@@ -1349,6 +1352,7 @@ redist_is_done() {
 }
 
 mark_redist_done() {
+    mkdir -p "${REDIST_STATE_FILE%/*}"
     echo "$1" >> "$REDIST_STATE_FILE"
 }
 
@@ -1383,8 +1387,8 @@ registry_has_value() {
     local file
 
     case "${hive^^}" in
-        HKEY_LOCAL_MACHINE|HKLM) file="$PREFIX_DIR/pfx/system.reg" ;;
-        HKEY_CURRENT_USER|HKCU)  file="$PREFIX_DIR/pfx/user.reg" ;;
+        HKEY_LOCAL_MACHINE|HKLM) file="$PREFIX_DIR/system.reg" ;;
+        HKEY_CURRENT_USER|HKCU)  file="$PREFIX_DIR/user.reg" ;;
         *) return 1 ;;
     esac
     [[ -f "$file" ]] || return 1
@@ -1522,7 +1526,7 @@ run_install_script_process() {
 
 # Steam's checks read the prefix's registry, so the prefix has to exist first.
 create_prefix_if_missing() {
-    [[ -f "$PREFIX_DIR/pfx/system.reg" ]] && return 0
+    [[ -f "$PREFIX_DIR/system.reg" ]] && return 0
     (( DRY_RUN )) && return 0
     info "Creating the Wine prefix..."
     run_command_line_in_prefix "exit /b 0" || true

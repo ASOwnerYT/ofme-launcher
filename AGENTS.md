@@ -75,8 +75,10 @@ The code is written for humans to read and edit first. Follow the existing style
   while editing it (`close_steam` / `reopen_steam`).
 - **awk `-v` processes backslash escapes.** Pass Windows paths and registry
   keys through `ENVIRON` instead.
-- The prefix is `STEAM_COMPAT_DATA_PATH` (`.ofme/pfx`); Wine's own prefix,
-  with `system.reg`, is `.ofme/pfx/pfx`.
+- Proton always puts the Wine prefix in a `pfx` folder inside
+  `STEAM_COMPAT_DATA_PATH`, with its own files (`version`, `tracked_files`...)
+  beside it. So `STEAM_COMPAT_DATA_PATH` is `.ofme` (`COMPAT_DATA_DIR`), and
+  the Wine prefix, with `system.reg`, is `.ofme/pfx` (`PREFIX_DIR`).
 
 ## Testing
 
