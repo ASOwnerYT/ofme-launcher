@@ -27,7 +27,7 @@ SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 GAME_DIR="${SCRIPT_PATH%/*}"
 
 # Version of this script. Each release on GitHub is tagged v<this version>.
-OFME_VERSION="1.0.0"
+OFME_VERSION="1.0.1"
 
 
 # ════════════════════════════════════════════════════════════════════════════
