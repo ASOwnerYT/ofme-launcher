@@ -59,8 +59,10 @@ an update replaces the script, but the old copy is saved to `.ofme/ofme-launch.s
 Any other arguments are passed to the game. Put `--` before game arguments that
 look like the options above.
 
-Everything the launcher creates goes in `.ofme/` inside the game folder,
-including the Wine prefix (`.ofme/pfx`). Delete that folder to start fresh.
+Everything the launcher creates goes in `.ofme/` inside the game folder.
+Proton's files and the Wine prefix are in `.ofme/compat` (the prefix is
+`.ofme/compat/pfx`). Delete `.ofme/compat` to reset the prefix, or `.ofme`
+to start completely fresh.
 
 ## Configuration
 

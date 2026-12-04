@@ -27,7 +27,7 @@ SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 GAME_DIR="${SCRIPT_PATH%/*}"
 
 # Version of this script. Each release on GitHub is tagged v<this version>.
-OFME_VERSION="1.0.1"
+OFME_VERSION="1.0.2"
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -48,7 +48,7 @@ GAME_ICON=""             # Image, or .exe to take the icon from. Empty = the gam
 # ── Where things are stored ─────────────────────────────────────────────────
 DATA_DIR="$GAME_DIR/.ofme"        # Downloaded Proton builds, icon and logs go here
 COMPAT_DATA_DIR=""                # Proton's data folder; the Wine prefix is its "pfx" subfolder.
-                                  # Empty = DATA_DIR, so the prefix is "$DATA_DIR/pfx"
+                                  # Empty = "$DATA_DIR/compat", so the prefix is "$DATA_DIR/compat/pfx"
 STEAM_DIR="$HOME/.steam/steam"    # Steam client install
 APPLICATIONS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"   # Menu entries
 
@@ -147,7 +147,7 @@ load_user_config() {
         source "$config_file"
     fi
 
-    COMPAT_DATA_DIR="${COMPAT_DATA_DIR:-$DATA_DIR}"
+    COMPAT_DATA_DIR="${COMPAT_DATA_DIR:-$DATA_DIR/compat}"
     # Proton always puts the Wine prefix in a "pfx" folder inside its data folder.
     PREFIX_DIR="$COMPAT_DATA_DIR/pfx"
 }
@@ -717,7 +717,7 @@ find_game_files() {
     done
 
     find "$GAME_DIR" -maxdepth "$depth" \
-        \( -path "$DATA_DIR" -o -path "$PREFIX_DIR" \) -prune \
+        \( -path "$DATA_DIR" -o -path "$COMPAT_DATA_DIR" \) -prune \
         -o -type f \( "${name_tests[@]}" \) -print0
 }
 
